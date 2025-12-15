@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Royal Summons</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Oswald:wght@500;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Reset & Variables --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-pink: #ff00dd;
+            --shadow-red: #650118;
+            --text-dark: #1a1a1a;
+            --pill-bg: #440e0e;
+            --pill-shadow: rgba(81, 31, 31, 0.4);
+        }
+
+        body {
+            background-color: var(--bg-pink);
+            font-family: 'Montserrat', sans-serif;
+            height: 100dvh; 
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center;
+            position: relative;
+            cursor: pointer; 
+        }
+
+        /* --- Music Button (Top Right) --- */
+        .music-btn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            z-index: 1000; /* Highest layer */
+            width: 45px;
+            height: 45px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 4px 10px rgba(32, 2, 2, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            animation: popIn 0.5s ease-backwards;
+            animation-delay: 1s; /* Appears last */
+        }
+
+        .music-btn:active {
+            transform: scale(0.9);
+            background-color: white;
+        }
+
+        /* SVG Icon styling */
+        .music-icon {
+            width: 20px;
+            height: 20px;
+            fill: var(--shadow-red);
+        }
+
+        /* --- Animated Background Section --- */
+        .background-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; 
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            opacity: 0.7; 
+            padding: 2vh 0;
+        }
+
+        .marquee-row {
+            white-space: nowrap;
+            display: flex;
+            position: relative;
+            height: 12%; 
+            align-items: center;
+        }
+
+        .marquee-content {
+            display: block;
+            font-family: 'Oswald', sans-serif;
+            font-size: 8vh; 
+            font-weight: 700;
+            text-transform: uppercase;
+            color: transparent; 
+            -webkit-text-stroke: 1.5px var(--shadow-red);
+            letter-spacing: 4px;
+            line-height: 1;
+            text-shadow: 
+                2px 2px 0px var(--shadow-red),
+                4px 4px 0px var(--pill-shadow);
+            padding: 0 10px;
+        }
+
+        /* Animation Directions */
+        .marquee-row:nth-child(odd) .marquee-content {
+            animation: scrollLeft 25s linear infinite;
+        }
+        .marquee-row:nth-child(even) .marquee-content {
+            animation: scrollRight 25s linear infinite;
+        }
+
+        @keyframes scrollLeft {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        @keyframes scrollRight {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(0%); }
+        }
+
+        /* --- Main Content Overlay --- */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 88%;
+            max-width: 400px;
+            flex-shrink: 0; 
+        }
+
+        /* --- Notification Pill --- */
+        .notification-pill {
+            background-color: rgba(129, 18, 114, 0.98);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.45);
+            margin-bottom: -18px; 
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            opacity: 0;
+            animation-delay: 0.2s;
+        }
+
+        /* --- White Message Card --- */
+        .card {
+            background-color: #c3b0c3;
+            padding: 45px 25px 35px 25px; 
+            border-radius: 20px;
+            text-align: center;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(139, 54, 54, 0.3);
+            position: relative;
+            z-index: 1;
+            transition: transform 0.3s ease;
+
+            animation: fadeUp 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .card:active {
+            transform: scale(0.98); 
+        }
+
+        .card p {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(0.95rem, 4.5vw, 1.15rem); 
+            line-height: 1.5;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+        
+        .emoji-span {
+            font-style: normal;
+            margin-top: 10px;
+            display: block;
+            font-size: 1.5rem;
+        }
+
+        /* --- Animations --- */
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes popIn {
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- FOOTER GROUP --- */
+        .footer-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 25px;
+            z-index: 100;
+        }
+
+        .footer-link {
+            position: relative;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            color: #e9eeef; 
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+            text-align: center;
+            text-shadow: 
+                3px 3px 0px rgba(185, 59, 59, 0.8),
+                0px 0px 10px rgba(0,0,0,0.2);
+            border-bottom: 3px solid rgba(255, 255, 255, 0.8);
+            padding-bottom: 2px;
+            line-height: 1.1;
+            animation: fadeIn 0.8s ease forwards;
+            animation-delay: 0.5s;
+            opacity: 0;
+        }
+
+        .footer-link:active {
+            transform: scale(0.95);
+            opacity: 0.8;
+            color: #ffeaea;
+        }
+
+        .date-time {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 500; 
+            color: rgb(204, 223, 224);
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 15px; 
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.4);
+            animation: fadeIn 0.8s ease forwards;
+            animation-delay: 0.7s; 
+            opacity: 0;
+        }
+
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="rem.mp3" type="audio/mpeg">
+    </audio>
+
+    <button id="music-btn" class="music-btn" aria-label="Toggle Music">
+        <svg id="icon-play" class="music-icon" viewBox="0 0 24 24" style="display: none;">
+            <path d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.84 14,18.7V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12M3,9V15H7L12,20V4L7,9H3Z" />
+        </svg>
+        
+        <svg id="icon-mute" class="music-icon" viewBox="0 0 24 24">
+            <path d="M12,4L9.91,6.09L12,8.18M4.27,3L3,4.27L7.73,9H3V15H7L12,20V13.27L16.25,17.53C15.58,18.04 14.83,18.46 14,18.7V20.77C15.38,20.45 16.63,19.82 17.68,18.96L19.73,21L21,19.73L12,10.73M19,12C19,12.94 18.8,13.82 18.46,14.64L19.97,16.15C20.62,14.91 21,13.5 21,12C21,7.72 18,4.14 14,3.23V5.29C16.89,6.15 19,8.83 19,12M16.5,12C16.5,10.23 15.5,8.71 14,7.97V10.18L16.45,12.63C16.5,12.43 16.5,12.21 16.5,12Z" />
+        </svg>
+    </button>
+
+    <div class="background-container">
+        <div class="marquee-row"><div class="marquee-content">REMINDER REMINDER REMINDER REMINDER</div><div class="marquee-content">REMINDER REMINDER REMINDER REMINDER</div></div>
+        <div class="marquee-row"><div class="marquee-content">REMINDER REMINDER REMINDER REMINDER</div><div class="marquee-content">REMINDER REMINDER REMINDER REMINDER</div></div>
+        <div class="marquee-row"><div class="marquee-content">REMINDER REMINDER REMINDER REMINDER</div><div class="marquee-content">REMINDER REMINDER REMINDER REMINDER</div></div>
+        <div class="marquee-row"><div class="marquee-content">REMINDER REMINDER REMINDER REMINDER</div><div class="marquee-content">REMINDER REMINDER REMINDER REMINDER</div></div>
+        <div class="marquee-row"><div class="marquee-content">REMINDER REMINDER REMINDER REMINDER</div><div class="marquee-content">REMINDER REMINDER REMINDER REMINDER</div></div>
+        <div class="marquee-row"><div class="marquee-content">REMINDER REMINDER REMINDER REMINDER</div><div class="marquee-content">REMINDER REMINDER REMINDER REMINDER</div></div>
+        <div class="marquee-row"><div class="marquee-content">REMINDER REMINDER REMINDER REMINDER</div><div class="marquee-content">REMINDER REMINDER REMINDER REMINDER</div></div>
+    </div>
+
+    <div class="main-container">
+        
+        <div class="notification-pill">
+            YOU HAVE 1 SUMMONS
+        </div>
+
+        <div class="card">
+            <p>
+                Fair Noble Soul,<br><br>
+                This is a most Courteous Reminder that you are formally summoned to the birthday celebration. Your presence is not merely requested—it is essential.<br><br>
+                For without you, the party shall stand sadly incomplete, like a Knight without a Sword or a Cake without Candles. Do honor us with your attendance.<br><br>
+                The Realm (and the birthday person) awaits.
+                <span class="emoji-span">🎂 🗡️</span>
+            </p>
+        </div>
+
+    </div>
+
+    <div class="footer-group">
+        <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Crown+Crystal+Food+Court+Bhubaneswar" class="footer-link" target="_blank">Directions to venue</a>
+        <div class="date-time">5:30 PM on 22nd December</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const audio = document.getElementById('bg-music');
+            const musicBtn = document.getElementById('music-btn');
+            const iconPlay = document.getElementById('icon-play');
+            const iconMute = document.getElementById('icon-mute');
+            
+            let isPlaying = false;
+
+            // Function to update Icons based on state
+            const updateIcons = (playing) => {
+                if (playing) {
+                    iconPlay.style.display = 'block';
+                    iconMute.style.display = 'none';
+                } else {
+                    iconPlay.style.display = 'none';
+                    iconMute.style.display = 'block';
+                }
+            };
+
+            // Logic to play music
+            const startMusic = () => {
+                if (!isPlaying) {
+                    audio.play().then(() => {
+                        isPlaying = true;
+                        updateIcons(true);
+                        // Once started, remove the 'first touch' listeners
+                        document.body.removeEventListener('click', startMusicOnTouch);
+                        document.body.removeEventListener('touchstart', startMusicOnTouch);
+                    }).catch(error => {
+                        console.log("Audio play failed:", error);
+                    });
+                }
+            };
+
+            // Logic for the Toggle Button
+            musicBtn.addEventListener('click', (e) => {
+                // Prevent this click from bubbling up to the body (which triggers the auto-start)
+                e.stopPropagation();
+
+                if (isPlaying) {
+                    audio.pause();
+                    isPlaying = false;
+                    updateIcons(false);
+                } else {
+                    audio.play().then(() => {
+                        isPlaying = true;
+                        updateIcons(true);
+                    }).catch(err => console.log(err));
+                }
+            });
+
+            // Logic for "Tap anywhere to start"
+            const startMusicOnTouch = () => {
+                startMusic();
+            };
+
+            // Listeners for first interaction
+            document.body.addEventListener('click', startMusicOnTouch);
+            document.body.addEventListener('touchstart', startMusicOnTouch);
+        });
+    </script>
+
+</body>
+</html>
